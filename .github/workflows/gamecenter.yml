@@ -11,6 +11,10 @@ on:
         description: Create them for real (unticked = dry run, nothing changes)
         type: boolean
         default: false
+      submit:
+        description: Instead, add the leaderboards and achievements to the open draft review submission (click "Add for Review" on the version page first)
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -36,10 +40,13 @@ jobs:
           KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           APPLY: ${{ inputs.apply && '--apply' || '' }}
+          SUBMIT: ${{ inputs.submit }}
         run: |
           python3 -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/pip" install --quiet pyjwt cryptography
-          "$RUNNER_TEMP/venv/bin/python" -u tools/gamecenter/setup.py "$RUNNER_TEMP/keys/AuthKey.p8" "$KEY_ID" "$ISSUER_ID" $APPLY
+          script=tools/gamecenter/setup.py
+          if [ "$SUBMIT" = "true" ]; then script=tools/gamecenter/submit.py; fi
+          "$RUNNER_TEMP/venv/bin/python" -u "$script" "$RUNNER_TEMP/keys/AuthKey.p8" "$KEY_ID" "$ISSUER_ID" $APPLY
       - name: Remove the key
         if: always()
         run: rm -rf "$RUNNER_TEMP/keys"
