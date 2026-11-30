@@ -246,8 +246,14 @@ def main() -> int:
             locs = asc.all(f"/gameCenterLeaderboards/{lb_id}/localizations?limit=50")
             loc = next((l for l in locs if l["attributes"].get("locale") == LOCALE), locs[0] if locs else None)
             if not loc:
-                print(f"  ! {b['id']}: no localization, so no image can be added (add an English name in App Store Connect)")
-                continue
+                # A leaderboard needs an English name before it can be submitted (and before it can have an image)
+                print(f"  + {b['id']}: English name \"{b['name']}\" (missing)")
+                if not apply:
+                    todo.append((b, None, art))
+                    continue
+                loc = asc.call("POST", "/gameCenterLeaderboardLocalizations", {"data": {
+                    "type": "gameCenterLeaderboardLocalizations", "attributes": {"locale": LOCALE, "name": b["name"][:64]},
+                    "relationships": {"gameCenterLeaderboard": rel("gameCenterLeaderboards", lb_id)}}})["data"]
             try:
                 has = (asc.call("GET", f"/gameCenterLeaderboardLocalizations/{loc['id']}/gameCenterLeaderboardImage") or {}).get("data")
             except RuntimeError as e:
@@ -297,6 +303,42 @@ def main() -> int:
         except RuntimeError as e:
             failures += 1
             print(f"::warning::{a['id']}: {e}")
+
+    # Achievements made by earlier runs: each needs its English text and badge.
+    fixes = 0
+    for a in catalog["achievements"]:
+        ach_id = have.get(a["id"])
+        badge = os.path.join(HERE, "badges", a["id"].split(".")[-1] + ".png")
+        if not ach_id:
+            continue
+        try:
+            locs = asc.all(f"/gameCenterAchievements/{ach_id}/localizations?limit=50")
+            loc = next((l for l in locs if l["attributes"].get("locale") == LOCALE), locs[0] if locs else None)
+            if not loc:
+                fixes += 1
+                print(f"  + {a['id']}: English name and description (missing)")
+                if not apply:
+                    continue
+                loc = asc.call("POST", "/gameCenterAchievementLocalizations", {"data": {
+                    "type": "gameCenterAchievementLocalizations",
+                    "attributes": {"locale": LOCALE, "name": a["name"][:64], "beforeEarnedDescription": a["goal"][:255],
+                                   "afterEarnedDescription": a["earned"][:255]},
+                    "relationships": {"gameCenterAchievement": rel("gameCenterAchievements", ach_id)}}})["data"]
+            try:
+                img = (asc.call("GET", f"/gameCenterAchievementLocalizations/{loc['id']}/gameCenterAchievementImage") or {}).get("data")
+            except RuntimeError as e:
+                if "404" not in str(e):
+                    raise
+                img = None
+            if not img and os.path.exists(badge):
+                fixes += 1
+                print(f"  + {a['id']}: badge (missing)")
+                if apply:
+                    upload_badge(asc, loc["id"], badge)
+        except RuntimeError as e:
+            failures += 1
+            print(f"::warning::{a['id']} check: {e}")
+    print(f"Existing achievements: {fixes} fix(es) needed")
 
     if failures:
         print(f"::error::{failures} item(s) failed (see warnings above). Fix and run again: existing items are skipped.")
