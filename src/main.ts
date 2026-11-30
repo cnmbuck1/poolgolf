@@ -1101,7 +1101,7 @@ function openCourses(holesOf?: string) {
         <small class="ctile-prog">★ ${P.courseStars(c.id)}/${c.holes.length * 3} · <i class="eight got">8</i> ${P.eightsFound(c.id)}/${c.holes.length}</small></button>
       <button class="ctile-holes" data-holes="${c.id}">HOLES ›</button></div>`;
   }).join('');
-  sheet('Pick a course', `<p>Tap a course to play a round, or <b>Holes</b> to practise one hole.</p><div class="ctiles">${tiles}${locked}${seasonal}</div>`);
+  sheet('Pick a course', `<p>Tap a course to play a round, or <b>Holes</b> to practice one hole.</p><div class="ctiles">${tiles}${locked}${seasonal}</div>`);
   const body = $('sheet-body');
   body.querySelectorAll<HTMLButtonElement>('[data-play]').forEach((b) => {
     b.onclick = () => { sfx.ui(); chooseCourse(b.dataset.play!); startRound(); };
@@ -1142,7 +1142,7 @@ function openCourses(holesOf?: string) {
   body.querySelectorAll('[data-preview]').forEach((el) => taps(el, false));
 }
 
-/** One course's holes, to practise any of them. */
+/** One course's holes, to practice any of them. */
 function openCourseHoles(id: string) {
   const c = ALL_COURSES.find((k) => k.id === id)!;
   const best = localGet(ck('best', c.id));
@@ -1155,7 +1155,7 @@ function openCourseHoles(id: string) {
   }).join('');
   sheet(c.name, `<div class="course-head"><div><button class="back-link" id="btn-courses-back">‹ All courses</button><small>${c.holes.length} holes · Par ${par}${best ? ` · Best ${best}` : ''} · ★ ${P.courseStars(c.id)}/${c.holes.length * 3} · <i class="eight got">8</i> ${P.eightsFound(c.id)}/${c.holes.length}</small></div>
       <button class="btn-gold small" id="btn-course-round">PLAY ROUND</button></div>
-    <p>Tap a hole to practise it (practice pays coins when you beat your best on that hole). Earn up to three stars a hole (par, birdie, hole in one) and hunt for the golden 8-ball hidden on each.</p><div class="courses">${cards}</div>`);
+    <p>Tap a hole to practice it (practice pays coins when you beat your best on that hole). Earn up to three stars a hole (par, birdie, hole in one) and hunt for the golden 8-ball hidden on each.</p><div class="courses">${cards}</div>`);
   const body = $('sheet-body');
   body.querySelectorAll<HTMLButtonElement>('[data-hole]').forEach((b) => {
     b.onclick = () => { sfx.ui(); chooseCourse(c.id); playSingle(Number(b.dataset.hole)); };
@@ -1972,7 +1972,7 @@ function openCareer(tab: 'tours' | 'tricks' = 'tours') {
   if (tab === 'tricks') {
     const done = TRICKS.filter(isDone).length;
     sheet('Career', `<div class="tabs"><button class="tab" data-tab="tours">TOURS</button><button class="tab on">TRICK SHOTS</button></div>
-      <div class="gear-top"><p>One shot each. Banks, swerves, draws and timing: use the spin pad by the power bar to strike the ball off-centre.</p><b class="wallet">${done}/${TRICKS.length}</b></div>
+      <div class="gear-top"><p>One shot each. Banks, swerves, draws and timing: use the spin pad by the power bar to strike the ball off-center.</p><b class="wallet">${done}/${TRICKS.length}</b></div>
       <div class="courses">${trickCards()}</div>`);
     $('sheet-body').querySelectorAll<HTMLButtonElement>('[data-trick]').forEach((b) => {
       b.onclick = () => { sfx.ui(); daily = null; loadTrick(TRICKS.find((t) => t.id === b.dataset.trick)!); };
@@ -2246,7 +2246,7 @@ function updateDemo(dt: number) {
     finger({ x: pad.x + DEMO_SHOT.side * 22 * u, y: pad.y });
   } else if (t < 10.4) { finger(lerp({ x: pad.x + DEMO_SHOT.side * 22, y: pad.y }, S, (t - 9.6) / 0.8)); }
   else if (t < 12.4) {
-    say('Aim a little left and pull back again. Now the guide curves round the gumdrop.');
+    say('Aim a little left and pull back again. Now the guide curves around the gumdrop.');
     const u = (t - 10.4) / 1.6;
     finger(lerp(S, downAim, u)); aimAt(DEMO_SHOT.deg * ease(u), DEMO_SHOT.power * ease(u));
   } else if (t < 13.6) { finger(downAim); aimAt(DEMO_SHOT.deg, DEMO_SHOT.power); }
@@ -2327,7 +2327,7 @@ click('btn-slowmo', () => { if (replay) { replay.slow = !replay.slow; $('btn-slo
 click('btn-skip', () => endReplay());
 click('btn-more', () => sheet('How to play', `<h3>Shooting</h3><p><b>Pull down</b> anywhere to draw the cue back (further for more power) and drag <b>sideways</b> to fine-tune your aim (hold near the screen edge to keep turning), then <b>release</b> to shoot. To face another way, <b>swipe sideways</b> before pulling down: one swipe across the screen turns you all the way round. The <b>↻</b> button turns you to face straight behind.</p>
   <p>The dotted guide shows your path through the first two banks. It doesn't bend for slopes: the drifting arrows on the turf show which way the ground falls, so aim a little uphill of your target. Water costs a stroke and puts the ball back. Sand slows it down. A hole ends after 10 strokes.</p>
-  <p><b>Spin:</b> drag the red dot on the cue-ball pad (above the power bar) to strike off-centre. Left or right swerves the ball and kicks it off walls; top spin rolls on further, backspin bites and pulls back off a wall. Tap the middle to clear it.</p>
+  <p><b>Spin:</b> drag the red dot on the cue-ball pad (above the power bar) to strike off-center. Left or right swerves the ball and kicks it off walls; top spin rolls on further, backspin bites and pulls back off a wall. Tap the middle to clear it.</p>
   <p>In the <b>whole-table view</b> (the TABLE button), drag anywhere to aim: the ball goes the opposite way to your drag. The <b>↻</b> button swings the view round to the other side of the table.</p>
   <h3>The courses</h3><p>In the <b>Big Top Circus</b>, trampolines bounce the ball over anything in its way (faster in, further out) and cannons fire it across the tent the way the barrel points. Land outside the ring and it's <b>out of bounds</b>: +1 stroke and back to where you hit from.</p>
   <p>In <b>Pharaoh's Tomb</b>, roll into a teal scarab portal to come out of its violet partner; stone doors rise and sink on a timer; and quicksand grips the ball and drags it in: stop in it and it's swallowed (+1 stroke).</p>

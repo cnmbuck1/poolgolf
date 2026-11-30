@@ -24,7 +24,7 @@ export const TRICKS: Trick[] = [
   },
   {
     id: 'swerve', name: 'Swerve', reward: 25, rule: { spin: 'side' },
-    tip: 'Strike the cue ball left or right of centre on the spin pad to curve round the boulder.',
+    tip: 'Strike the cue ball left or right of center on the spin pad to curve around the boulder.',
     level: lv('space', 'Swerve', {
       tee: [220, 250], cup: [780, 250], outline: arena(100, 110, 900, 390),
       rocks: [{ x: 500, y: 250, r: 44 }],
@@ -85,7 +85,7 @@ export const TRICKS: Trick[] = [
   },
   {
     id: 'threecushion', name: 'Three Cushions', reward: 75, rule: { banks: 3 },
-    tip: 'Off three walls and in. Plan the route round the long wall.',
+    tip: 'Off three walls and in. Plan the route around the long wall.',
     level: lv('space', 'Three Cushions', {
       tee: [200, 160], cup: [800, 160], outline: arena(80, 90, 920, 410),
       bars: [{ x: 500, y: 190, len: 200, angle: 90 }],
