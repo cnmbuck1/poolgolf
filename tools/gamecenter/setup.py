@@ -246,6 +246,7 @@ def main() -> int:
             locs = asc.all(f"/gameCenterLeaderboards/{lb_id}/localizations?limit=50")
             loc = next((l for l in locs if l["attributes"].get("locale") == LOCALE), locs[0] if locs else None)
             if not loc:
+                print(f"  ! {b['id']}: no localization, so no image can be added (add an English name in App Store Connect)")
                 continue
             try:
                 has = (asc.call("GET", f"/gameCenterLeaderboardLocalizations/{loc['id']}/gameCenterLeaderboardImage") or {}).get("data")
@@ -255,6 +256,8 @@ def main() -> int:
                 has = None
             if not has:
                 todo.append((b, loc["id"], art))
+            else:
+                print(f"  = {b['id']}: already has an image")
         except RuntimeError as e:
             failures += 1
             print(f"::warning::{b['id']} image check: {e}")
