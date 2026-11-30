@@ -1247,11 +1247,14 @@ function openSettings() {
       sfx.ui();
       if (b.dataset.set === 'share') { setSharing(!sharing()); setAnalyticsEnabled(sharing()); b.setAttribute('aria-pressed', String(sharing())); return; }
       if (b.dataset.set === 'remind') {
-        void setReminders(!remindersOn(), isDoneToday(dailyFor(today())), streak()).then((on) => {
+        // Decide before the call: turning it off clears the setting straight away
+        const want = !remindersOn();
+        void setReminders(want, isDoneToday(dailyFor(today())), streak()).then((on) => {
           b.setAttribute('aria-pressed', String(on));
-          if (!on && b.dataset.want === '1') toast(`Notifications are off for Rack & Roll: turn them on in ${storeWords.settings}`, 'bad', 2600);
+          if (!want) return;
+          if (on) toast("✓ We'll remind you at 6 pm", 'good', 2000);
+          else toast(`Notifications are off for Rack & Roll: turn them on in ${storeWords.settings}`, 'bad', 2600);
         });
-        b.dataset.want = remindersOn() ? '0' : '1';
         return;
       }
       const k = b.dataset.set as 'sound' | 'music' | 'vibrate' | 'guide' | 'follow' | 'top' | 'arrows';
