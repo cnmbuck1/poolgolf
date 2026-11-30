@@ -40,6 +40,9 @@ that has none, so running it again after adding images is enough.
 2. **Turn on Game Center for the version:** App Store Connect → the app → the **1.1.0** version page → scroll to
    **Game Center** → tick it, then **choose the leaderboards and achievements** to ship (select all) → Save.
    Apple reviews new leaderboards and achievements together with the version.
+   App Store Connect may not offer a way to add them on the version page. Then click **Add for Review** on the
+   version page (don't submit yet), run **"Set up Game Center"** on release-1.1 with **submit** and **apply** ticked,
+   and refresh the draft submission: every leaderboard and achievement not yet live is added to it. Then submit.
 3. Test on a TestFlight build. Sign in to Game Center on the iPhone (Settings → Game Center). Sandbox scores show
    only to testers until the version is live.
 
