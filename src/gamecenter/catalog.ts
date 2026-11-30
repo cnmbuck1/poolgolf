@@ -18,7 +18,8 @@ export const BOARDS: Board[] = [
   { id: BOARD.aces, name: 'Holes in One', format: 'INTEGER', sort: 'DESC' },
   // A new board every day (from 00:00 UTC): fewest strokes on the day's challenge hole
   { id: BOARD.daily, name: 'Daily Challenge', format: 'INTEGER', sort: 'ASC', recurring: { start: '2026-12-01T00:00:00Z', days: 1 } },
-  ...ALL_COURSES.map((c): Board => ({ id: roundBoard(c.id), name: `Best Round · ${c.name}`, format: 'INTEGER', sort: 'ASC' })),
+  // Game Center names are at most 30 characters ("Best Round · North Pole Village" is 31)
+  ...ALL_COURSES.map((c): Board => ({ id: roundBoard(c.id), name: `Best Round · ${c.name.replace(/ Village$/, '')}`, format: 'INTEGER', sort: 'ASC' })),
 ];
 
 /** Game Center points for a trophy, from its coin reward (Game Center allows 1000 points in all). */

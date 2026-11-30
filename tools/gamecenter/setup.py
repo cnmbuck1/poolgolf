@@ -228,7 +228,7 @@ def main() -> int:
                     print(f"    {v} refused: {str(e).split('detail')[-1][:160]}")
             board_ids[b["id"]] = lb["id"]
             asc.call("POST", "/gameCenterLeaderboardLocalizations", {"data": {
-                "type": "gameCenterLeaderboardLocalizations", "attributes": {"locale": LOCALE, "name": b["name"][:64]},
+                "type": "gameCenterLeaderboardLocalizations", "attributes": {"locale": LOCALE, "name": b["name"][:30]},
                 "relationships": {"gameCenterLeaderboard": rel("gameCenterLeaderboards", lb["id"])}}})
         except RuntimeError as e:
             failures += 1
@@ -252,7 +252,7 @@ def main() -> int:
                     todo.append((b, None, art))
                     continue
                 loc = asc.call("POST", "/gameCenterLeaderboardLocalizations", {"data": {
-                    "type": "gameCenterLeaderboardLocalizations", "attributes": {"locale": LOCALE, "name": b["name"][:64]},
+                    "type": "gameCenterLeaderboardLocalizations", "attributes": {"locale": LOCALE, "name": b["name"][:30]},
                     "relationships": {"gameCenterLeaderboard": rel("gameCenterLeaderboards", lb_id)}}})["data"]
             try:
                 has = (asc.call("GET", f"/gameCenterLeaderboardLocalizations/{loc['id']}/gameCenterLeaderboardImage") or {}).get("data")
