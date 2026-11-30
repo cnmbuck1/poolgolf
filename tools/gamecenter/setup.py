@@ -3,8 +3,9 @@
 Reads tools/gamecenter/catalog.json (written from src/gamecenter/catalog.ts by
 `npm run gamecenter:catalog`) and creates whatever App Store Connect doesn't have yet, matched by ID
 (vendorIdentifier), each with an English (U.S.) name. Achievements get their badge from
-tools/gamecenter/badges/<id after "rackandroll.ach.">.png. Anything that already exists is left
-alone, so running it again is safe.
+tools/gamecenter/badges/<id after "rackandroll.ach.">.png, and leaderboards their image from
+tools/gamecenter/leaderboards/ (added to existing leaderboards that have none). Anything that already
+exists is left alone, so running it again is safe.
 
 Dry run by default: it only prints what it would create. Add --apply to create it.
 
@@ -81,12 +82,14 @@ def next_start(start: str, days: int) -> str:
     return t.strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def upload_badge(asc: Asc, loc_id: str, path: str):
+def upload_badge(asc: Asc, loc_id: str, path: str, kind: str = "Achievement"):
+    """Upload a 512x512 image for an achievement's (kind "Achievement") or leaderboard's ("Leaderboard") localization."""
     size = os.path.getsize(path)
-    res = asc.call("POST", "/gameCenterAchievementImages", {"data": {
-        "type": "gameCenterAchievementImages",
+    images, locs = f"gameCenter{kind}Images", f"gameCenter{kind}Localizations"
+    res = asc.call("POST", f"/{images}", {"data": {
+        "type": images,
         "attributes": {"fileName": os.path.basename(path), "fileSize": size},
-        "relationships": {"gameCenterAchievementLocalization": rel("gameCenterAchievementLocalizations", loc_id)}}})
+        "relationships": {f"gameCenter{kind}Localization": rel(locs, loc_id)}}})
     image = res["data"]
     with open(path, "rb") as f:
         blob = f.read()
@@ -94,8 +97,8 @@ def upload_badge(asc: Asc, loc_id: str, path: str):
         part = blob[op["offset"]:op["offset"] + op["length"]]
         headers = {h["name"]: h["value"] for h in op.get("requestHeaders") or []}
         urllib.request.urlopen(urllib.request.Request(op["url"], data=part, method=op["method"], headers=headers), timeout=120).read()
-    asc.call("PATCH", f"/gameCenterAchievementImages/{image['id']}", {"data": {
-        "type": "gameCenterAchievementImages", "id": image["id"], "attributes": {"uploaded": True}}})
+    asc.call("PATCH", f"/{images}/{image['id']}", {"data": {
+        "type": images, "id": image["id"], "attributes": {"uploaded": True}}})
 
 
 def main() -> int:
@@ -230,6 +233,41 @@ def main() -> int:
         except RuntimeError as e:
             failures += 1
             print(f"::warning::{b['id']}: {e}")
+
+    # Leaderboard images (tools/gamecenter/leaderboards/<ID after "rackandroll.", dots as _>.png), added to any
+    # leaderboard whose English localization has none yet, including leaderboards made by earlier runs.
+    todo = []
+    for b in catalog["boards"]:
+        art = os.path.join(HERE, "leaderboards", b["id"].removeprefix("rackandroll.").replace(".", "_") + ".png")
+        lb_id = board_ids.get(b["id"])
+        if not lb_id or not os.path.exists(art):
+            continue
+        try:
+            locs = asc.all(f"/gameCenterLeaderboards/{lb_id}/localizations?limit=50")
+            loc = next((l for l in locs if l["attributes"].get("locale") == LOCALE), locs[0] if locs else None)
+            if not loc:
+                continue
+            try:
+                has = (asc.call("GET", f"/gameCenterLeaderboardLocalizations/{loc['id']}/gameCenterLeaderboardImage") or {}).get("data")
+            except RuntimeError as e:
+                if "404" not in str(e):
+                    raise
+                has = None
+            if not has:
+                todo.append((b, loc["id"], art))
+        except RuntimeError as e:
+            failures += 1
+            print(f"::warning::{b['id']} image check: {e}")
+    print(f"Leaderboard images: {len(todo)} to upload")
+    for b, loc_id, art in todo:
+        print(f"  + {b['id']}  {os.path.basename(art)}")
+        if not apply:
+            continue
+        try:
+            upload_badge(asc, loc_id, art, "Leaderboard")
+        except RuntimeError as e:
+            failures += 1
+            print(f"::warning::{b['id']} image: {e}")
 
     # Achievements
     have = existing("gameCenterAchievements")

@@ -1,5 +1,5 @@
-// Draws the 512x512 achievement badges App Store Connect needs (one per achievement) into
-// tools/gamecenter/badges/, from catalog.json. Run: npm run gamecenter:badges (needs Playwright).
+// Draws the 512x512 achievement badges (tools/gamecenter/badges/) and leaderboard images
+// (tools/gamecenter/leaderboards/) for App Store Connect, from catalog.json. Run: npm run gamecenter:badges (needs Playwright).
 import { createRequire } from 'module';
 import { mkdirSync, readFileSync, writeFileSync } from 'fs';
 import { dirname, join } from 'path';
@@ -7,7 +7,7 @@ import { fileURLToPath } from 'url';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const here = dirname(fileURLToPath(import.meta.url));
-const { achievements } = JSON.parse(readFileSync(join(here, 'catalog.json'), 'utf8'));
+const { achievements, boards } = JSON.parse(readFileSync(join(here, 'catalog.json'), 'utf8'));
 // [ball colour, big glyph, small label]. Each badge is a pool ball on felt.
 const STYLE = {
   par1: ['#f5c400', 'PAR'], birdie1: ['#1f5fd6', '🐦'], ace1: ['#d62828', '1', 'ACE'], aces5: ['#d62828', '5', 'ACES'],
@@ -18,15 +18,25 @@ const STYLE = {
   globe: ['#1c7ed6', '🌍'], flyer: ['#e03131', '✈'], chutes: ['#7048e8', '⤵', 'CHUTES'], portals: ['#9c36b5', '◎'],
   banks: ['#0b7285', '⟋', 'BANKS'], spin: ['#e8590c', '↻', 'SPIN'], draw: ['#5f3dc4', '↶', 'DRAW'], streak7: ['#f76707', '🔥', '7'],
 };
-const out = join(here, 'badges');
-mkdirSync(out, { recursive: true });
+// Leaderboards: [ball colour, glyph, small label, banner under the ball (unused: Game Center prints the name)]. File name: the ID after "rackandroll.", dots as _.
+const BOARD_STYLE = {
+  total_stars: ['#f5c400', '★', 'STARS', ''], holes_in_one: ['#d62828', '1', 'ACES', ''],
+  daily_challenge: ['#1f9e89', '🎯', 'DAILY', ''],
+  round_candy: ['#ff5fb0', '🍭', '', ''], round_jurassic: ['#2f9e44', '🦖', '', ''],
+  round_space: ['#6b3fd6', '🚀', '', ''], round_circus: ['#e8590c', '🎪', '', ''],
+  round_tomb: ['#c99a2e', '🏺', '', ''], round_arctic: ['#4dabf7', '❄', '', ''],
+  round_halloween: ['#f76707', '🎃', '', ''], round_christmas: ['#c92a2a', '🎄', '', ''],
+  round_pirate: ['#111111', '🏴‍☠️', '', ''],
+};
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 512, height: 512 } });
 await page.setContent('<canvas id="c" width="512" height="512"></canvas>');
-for (const a of achievements) {
-  const key = a.id.replace('rackandroll.ach.', '');
-  const [color, glyph, sub] = STYLE[key] ?? ['#f5c400', '★'];
-  const png = await page.evaluate(({ color, glyph, sub }) => {
+async function draw(items, dir, rimColor) {
+mkdirSync(dir, { recursive: true });
+for (const it of items) {
+  const key = it.key;
+  const { color, glyph, sub, banner } = it;
+  const png = await page.evaluate(({ color, glyph, sub, banner, rimColor }) => {
     const c = document.getElementById('c');
     const g = c.getContext('2d');
     g.clearRect(0, 0, 512, 512);
@@ -35,7 +45,7 @@ for (const a of achievements) {
     felt.addColorStop(0, '#1f8a55'); felt.addColorStop(1, '#063b22');
     g.fillStyle = felt; g.fillRect(0, 0, 512, 512);
     // Neon rim
-    g.shadowColor = '#7dffb8'; g.shadowBlur = 30; g.strokeStyle = '#b8ffd8'; g.lineWidth = 10;
+    g.shadowColor = rimColor === '#b8ffd8' ? '#7dffb8' : rimColor; g.shadowBlur = 30; g.strokeStyle = rimColor; g.lineWidth = 10;
     g.beginPath(); g.arc(256, 256, 226, 0, Math.PI * 2); g.stroke();
     g.shadowBlur = 0;
     // Ball, with a shadow and a highlight
@@ -53,9 +63,25 @@ for (const a of achievements) {
     g.fillText(glyph, 256, sub ? 226 : 256);
     if (sub) { g.font = `900 ${sub.length > 3 ? 34 : 44}px -apple-system,"Helvetica Neue",Arial,sans-serif`; g.fillStyle = '#333'; g.fillText(sub, 256, 300); }
     g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.ellipse(190, 150, 34, 20, -0.6, 0, Math.PI * 2); g.fill();
+    if (banner) {
+      g.font = `900 ${banner.length > 15 ? 30 : 36}px -apple-system,"Helvetica Neue",Arial,sans-serif`;
+      g.fillStyle = rimColor; g.shadowColor = 'rgba(0,0,0,.8)'; g.shadowBlur = 8; g.fillText(banner, 256, 452);
+    }
     return c.toDataURL('image/png');
-  }, { color, glyph, sub });
-  writeFileSync(join(out, `${key}.png`), Buffer.from(png.split(',')[1], 'base64'));
+  }, { color, glyph, sub, banner, rimColor });
+  writeFileSync(join(dir, `${key}.png`), Buffer.from(png.split(',')[1], 'base64'));
 }
+}
+
+await draw(achievements.map((a) => {
+  const key = a.id.replace('rackandroll.ach.', '');
+  const [color, glyph, sub] = STYLE[key] ?? ['#f5c400', '★'];
+  return { key, color, glyph, sub };
+}), join(here, 'badges'), '#b8ffd8');
+await draw(boards.map((b) => {
+  const key = b.id.replace('rackandroll.', '').replace(/\./g, '_');
+  const [color, glyph, sub, banner] = BOARD_STYLE[key] ?? ['#f5c400', '★', '', b.name.toUpperCase()];
+  return { key, color, glyph, sub, banner };
+}), join(here, 'leaderboards'), '#ffd76a');
 await browser.close();
-console.log(`${achievements.length} badges in ${out}`);
+console.log(`${achievements.length} badges and ${boards.length} leaderboard images in ${here}`);

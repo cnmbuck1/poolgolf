@@ -22,7 +22,9 @@ One per trophy in the trophy room, with the same names. Points follow each troph
 reported as a percentage, so partly finished trophies show progress in Game Center. Trophies earned before 1.1.0
 are sent the first time the player signs in.
 
-The badge images are in `tools/gamecenter/badges/` (`npm run gamecenter:badges` redraws them).
+The achievement badges are in `tools/gamecenter/badges/` and the leaderboard images in `tools/gamecenter/leaderboards/`
+(`npm run gamecenter:badges` redraws both). The setup workflow uploads leaderboard images to any leaderboard
+that has none, so running it again after adding images is enough.
 `tools/gamecenter/catalog.json` is generated from `src/gamecenter/catalog.ts` (`npm run gamecenter:catalog`).
 
 ## One-time setup (you)
