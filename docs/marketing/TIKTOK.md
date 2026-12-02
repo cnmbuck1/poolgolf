@@ -94,3 +94,13 @@ The numbered "which is best?" format invites comments ("#3!"), which TikTok rewa
 
 **Caption:**
 > 5 holes in one. Which number is the best? 👇 Comment your pick! Follow for more trick shots 🎯 #trickshot #minigolf #holeinone #satisfying #mobilegames #rackandroll
+
+## Video 9: North Pole Village is open (23 s)
+
+`rack-and-roll-north-pole-now-open.mp4`. The Christmas video with a "NOW OPEN 🎄 North Pole Village" opening and an end
+card: "NOW OPEN · North Pole Village · Play it free all December", Rack & Roll, free on the App Store. Post it in early
+December while the course is open. Pick a Christmas sound in TikTok.
+
+**Caption:**
+> North Pole Village is OPEN 🎅🎄 Santa's sleigh, a toy train, a chimney drop and an 8-bank hole in one ❄️ Free all
+> December in Rack & Roll, link in bio! #christmas #minigolf #holeinone #cozygames #mobilegames #indiegame #satisfying #rackandroll
