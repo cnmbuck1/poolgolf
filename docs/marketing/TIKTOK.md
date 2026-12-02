@@ -97,10 +97,13 @@ The numbered "which is best?" format invites comments ("#3!"), which TikTok rewa
 
 ## Video 9: North Pole Village is open (23 s)
 
-`rack-and-roll-north-pole-now-open.mp4`. The Christmas video with a "NOW OPEN 🎄 North Pole Village" opening and an end
-card: "NOW OPEN · North Pole Village · Play it free all December", Rack & Roll, free on the App Store. Post it in early
-December while the course is open. Pick a Christmas sound in TikTok.
+`rack-and-roll-north-pole-now-open.mp4`. Built to keep viewers past the first seconds: it opens mid-shot on the
+8-bank hole in one ("8 BANK SHOTS… WAIT FOR IT 👀"), the ball drops at 1.2 s ("HOLE IN ONE! 🤯"), then "NOW OPEN 🎄
+North Pole Village", Santa's sleigh, the toy train, the chimney drop, the full 8-bank shot and its slow-motion replay,
+and an end card: "NOW OPEN · North Pole Village · Play it free all December", free on the App Store.
+
+Post it in early December while the course is open. Pick a Christmas sound and let its beat land on the drop.
 
 **Caption:**
-> North Pole Village is OPEN 🎅🎄 Santa's sleigh, a toy train, a chimney drop and an 8-bank hole in one ❄️ Free all
-> December in Rack & Roll, link in bio! #christmas #minigolf #holeinone #cozygames #mobilegames #indiegame #satisfying #rackandroll
+> 8 bank shots… then THIS 🤯🎄 North Pole Village is open in Rack & Roll: Santa's sleigh, a toy train and a chimney
+> drop. Free all December, link in bio! #christmas #minigolf #holeinone #trickshot #satisfying #mobilegames #indiegame #rackandroll
